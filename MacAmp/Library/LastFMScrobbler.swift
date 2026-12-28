@@ -215,7 +215,7 @@ public final class Scrobbler: ObservableObject {
                 status = "Allow MacAmp on the Last.fm page in your browser..."
                 let deadline = now().addingTimeInterval(AppConstants.LastFM.authPollLimit)
                 while now() < deadline {
-                    try await Task.sleep(for: .seconds(AppConstants.LastFM.authPollInterval))
+                    try await Task.sleep(seconds: AppConstants.LastFM.authPollInterval)
                     guard isConnecting else { return }
                     do {
                         let answer = try await LastFM.call("auth.getSession", ["token": token])

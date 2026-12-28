@@ -40,7 +40,7 @@ extension GeneralPluginHost {
         /// Files whose answers are kept: the playing one and the next one of a crossfade, with room to spare
         static let gainFiles = 8
         /// How often a request looks for its plug-in's answer
-        static let answerPollInterval = Duration.milliseconds(20)
+        static let answerPollInterval: TimeInterval = 0.02
     }
 
     /// Root folder for plug-in caches (`Caches/MacAmp/Plugins/<id>`), cleared by Clear cache

@@ -20,7 +20,10 @@ public struct Win32VerticalTickSlider: NSViewRepresentable {
     }
 
     public func makeNSView(context: Context) -> Win32VerticalTickSliderView {
-        Win32VerticalTickSliderView(frame: NSRect(x: 0, y: 0, width: Win32VerticalTickSliderView.width, height: height))
+        let view = Win32VerticalTickSliderView(frame: NSRect(x: 0, y: 0, width: Win32VerticalTickSliderView.width, height: height))
+        view.fixedHeight = height
+        view.keepIntrinsicSize()
+        return view
     }
 
     public func updateNSView(_ view: Win32VerticalTickSliderView, context: Context) {
@@ -31,6 +34,7 @@ public struct Win32VerticalTickSlider: NSViewRepresentable {
         view.onCommit = onCommit
     }
 
+    @available(macOS 13, *) // macOS 12: intrinsicContentSize
     public func sizeThatFits(_ proposal: ProposedViewSize, nsView: Win32VerticalTickSliderView, context: Context) -> CGSize? {
         CGSize(width: Win32VerticalTickSliderView.width, height: height)
     }
@@ -38,6 +42,8 @@ public struct Win32VerticalTickSlider: NSViewRepresentable {
 
 public final class Win32VerticalTickSliderView: NSView {
     static let width: CGFloat = 28
+    var fixedHeight: CGFloat = 76
+    public override var intrinsicContentSize: NSSize { NSSize(width: Self.width, height: fixedHeight) }
     private let thumbWidth: CGFloat = 20
     private let thumbHeight: CGFloat = 10
 

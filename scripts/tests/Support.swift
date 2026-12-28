@@ -11,7 +11,7 @@ import CGoom
 /// The checkout these tests were compiled from (this file is scripts/tests/Support.swift).
 let repositoryRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 let fixtures = repositoryRoot.appendingPathComponent("scripts/fixtures")
-/// macOS 14 (MacAmp's minimum) has no Ogg reader, it came with macOS 15; there the FFmpeg plug-in converts Ogg
+/// macOS before 15 has no Ogg reader; there the FFmpeg plug-in converts Ogg
 let osReadsOgg: Bool = { if #available(macOS 15, *) { return true }; return false }()
 
 /// The tests' windows are shown (docking, levels and focus need them ordered in) but fully transparent: they would sit

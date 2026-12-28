@@ -146,7 +146,7 @@ func videoTests() {
         @MainActor func settle() { _ = spinRunLoop(until: { MainActor.assumeIsolated { !browser.webView.isLoading } }, timeout: 10); _ = spinRunLoop(until: { false }, timeout: 0.3) }
         settle()
         assertEqual(browser.webView.url, BrowserController.startURL, "Start page loads at macamp://start")
-        browser.webView.load(URLRequest(url: URL(string: "data:text/html,<p>elsewhere</p>")!))
+        browser.webView.load(URLRequest(url: URL(string: "data:text/html,%3Cp%3Eelsewhere%3C/p%3E")!))
         settle()
         assertTrue(browser.webView.canGoBack, "History has the start page")
         browser.webView.goBack()

@@ -558,7 +558,7 @@ final class GeneralPluginHost {
     }
 
     private func acceptedEnqueueURL(_ raw: String) -> URL? {
-        guard let url = URL(string: raw), let scheme = url.scheme?.lowercased() else { return nil }
+        guard let url = URL(text: raw), let scheme = url.scheme?.lowercased() else { return nil }
         if scheme == "file" {
             var directory: ObjCBool = false
             return FileManager.default.fileExists(atPath: url.path, isDirectory: &directory) && !directory.boolValue ? url : nil

@@ -16,6 +16,9 @@ set -euo pipefail
 
 APP_NAME="MacAmp"
 SCHEME="MacAmp"
+# MacAmp runs on macOS 12. The Xcode project says 14.0 because the AppUpdater package does, and Xcode refuses to mix
+# them; given on the command line this one covers the package too. Set it in the project once AppUpdater says 12.
+MIN_MACOS="12.0"
 
 BUILD_DIR="build"
 DERIVED_DATA="DerivedData"
@@ -120,6 +123,7 @@ build_debug() {
     xcodebuild -quiet -scheme "$SCHEME" \
                -configuration Debug \
                -derivedDataPath "$DERIVED_DATA" \
+               MACOSX_DEPLOYMENT_TARGET="$MIN_MACOS" \
                build
     
     if [ -d "$DEBUG_APP" ]; then
@@ -143,6 +147,7 @@ build_release() {
                -destination "generic/platform=macOS" \
                -derivedDataPath "$DERIVED_DATA" \
                DEPLOYMENT_POSTPROCESSING=YES \
+               MACOSX_DEPLOYMENT_TARGET="$MIN_MACOS" \
                build
     
     if [ -d "$RELEASE_APP" ]; then
@@ -261,7 +266,7 @@ run_tests() {
     # Swift packages (AppUpdater's UpdaterCore) come as one prelinked object each
     obj_files="$obj_files $DERIVED_DATA/Build/Products/Debug/UpdaterCore.o"
     swiftc -module-cache-path "$DERIVED_DATA/ModuleCache" \
-           -target arm64-apple-macos14.0 \
+           -target "arm64-apple-macos$MIN_MACOS" \
            -DDEBUG -Xcc -DDEBUG=1 \
            -I "$DERIVED_DATA/Build/Products/Debug/" \
            -I MacAmp/Vendor/GOOM \

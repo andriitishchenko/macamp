@@ -233,7 +233,7 @@ extension PlaylistWindowView {
             if !urlString.contains("://") {
                 urlString = "http://" + urlString
             }
-            if let url = URL(string: urlString) {
+            if let url = URL(text: urlString) {
                 persistence.state.recentLocations = Array(([urlString] + persistence.state.recentLocations.filter { $0 != urlString })
                     .prefix(AppConstants.Playlist.recentLocationsLimit))
                 persistence.scheduleSave()

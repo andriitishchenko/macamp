@@ -881,6 +881,7 @@ func interfaceTests() {
         assertTrue(probe.clicked, "Clicks reach Preferences again")
         probe.removeFromSuperview()
 
+        guard #available(macOS 13, *) else { return } // on macOS 12 the first click only activates the window
         // A list row takes the first click though Preferences isn't the active window (a tap gesture lost it)
         if PlayerCoordinator.shared.mainView == nil { PlayerCoordinator.shared.start() }
         let diskWriter = PersistenceManager.shared.state.diskWriterEnabled
@@ -937,7 +938,9 @@ func interfaceTests() {
             return (out.flatMap { try? $0.resourceValues(forKeys: [.fileSizeKey]).fileSize }) ?? 0
         }
         let low = size(128), high = size(320)
-        assertTrue(low > 0 && high > low, "AAC 320 kbps file bigger than 128 kbps (\(high) > \(low))")
+        assertTrue(low > 0, "AAC is written")
+        // macOS 12's encoder ignores the bitrate
+        if #available(macOS 13, *) { assertTrue(high > low, "AAC 320 kbps file bigger than 128 kbps (\(high) > \(low))") }
         assertEqual(PersistenceManager.shared.state.cdRipAACKbps, 256, "AAC default stays 256 kbps")
     }
 
@@ -1067,6 +1070,7 @@ func interfaceTests() {
         window.updateDialogScale(2)
         window.orderFront(nil)
         defer { window.orderOut(nil) }
+        guard #available(macOS 13, *) else { return } // macOS 12 has other layers and draws them sharp by itself
         window.display()
         _ = spinRunLoop(until: { false }, timeout: 0.3)
         window.contentView?.subviews.first?.needsLayout = true // a later layout pass: a tab switch, a resize
@@ -1264,6 +1268,7 @@ func interfaceTests() {
         window.contentView = host
         host.layoutSubtreeIfNeeded()
         settle()
+        guard #available(macOS 13, *) else { return } // macOS 12 gives them to a real client only
         // SwiftUI makes its elements only for a client that asked for them
         let ask = NSSelectorFromString("accessibilitySetValue:forAttribute:")
         func enhance(_ on: Bool) { _ = NSApp.perform(ask, with: on as NSNumber, with: "AXEnhancedUserInterface" as NSString) }

@@ -138,7 +138,7 @@ final class VideoController: NSObject, AVPlayerItemLegibleOutputPushDelegate {
         if Task.isCancelled { return }
         legibleGroup = group
         let embedded = (legibleGroup?.options ?? []).filter { !$0.hasMediaCharacteristic(.containsOnlyForcedSubtitles) }.map {
-            SubtitleChoice(title: $0.displayName, language: $0.extendedLanguageTag ?? $0.locale?.language.languageCode?.identifier, option: $0, file: nil)
+            SubtitleChoice(title: $0.displayName, language: $0.extendedLanguageTag ?? $0.locale?.languageCode, option: $0, file: nil)
         }
         subtitleChoices = embedded + SRT.files(for: url).map { SubtitleChoice(title: $0.title, language: $0.language, option: nil, file: $0.url) }
         // Off unless a language was picked before: then the same language again
@@ -149,8 +149,8 @@ final class VideoController: NSObject, AVPlayerItemLegibleOutputPushDelegate {
     /// "ru" matches "ru-RU" and "rus"
     nonisolated static func sameLanguage(_ a: String?, _ b: String?) -> Bool {
         guard let a, let b else { return false }
-        let x = Locale.Language(identifier: a).languageCode?.identifier ?? a, y = Locale.Language(identifier: b).languageCode?.identifier ?? b
-        return x.lowercased() == y.lowercased()
+        func code(_ tag: String) -> String { Locale(identifier: Locale.canonicalLanguageIdentifier(from: tag)).languageCode ?? tag }
+        return code(a).lowercased() == code(b).lowercased()
     }
 
     // MARK: Audio track and subtitles

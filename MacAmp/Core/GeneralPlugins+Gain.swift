@@ -16,7 +16,7 @@ extension GeneralPluginHost {
         let deadline = Date().addingTimeInterval(Constants.prepareTimeout)
         var waiting = asked
         while !waiting.isEmpty, Date() < deadline {
-            try? await Task.sleep(for: .milliseconds(5))
+            try? await Task.sleep(seconds: 0.005)
             waiting.removeAll { gains[$0]?[path] != nil || processes[$0] == nil }
         }
         waiting.forEach { log.append("no gain answer within \(Constants.prepareTimeout) s for \(path)", for: $0) }

@@ -122,7 +122,7 @@ public enum Subsonic {
         var s = text.trimmingCharacters(in: .whitespaces)
         guard !s.isEmpty else { return s }
         if !s.lowercased().hasPrefix("http://"), !s.lowercased().hasPrefix("https://") { s = "http://" + s }
-        guard var components = URLComponents(string: s) else { return s }
+        guard var components = URL(text: s).flatMap({ URLComponents(url: $0, resolvingAgainstBaseURL: false) }) else { return s }
         components.query = nil
         components.fragment = nil
         var parts = components.path.split(separator: "/").map(String.init)
@@ -138,7 +138,8 @@ public enum Subsonic {
 
     /// User and password from a pasted link like "…/login.view?user=guest&password=guest" (or u= / p=, "enc:" hex)
     static func credentials(in text: String) -> (user: String, password: String)? {
-        guard let items = URLComponents(string: text.trimmingCharacters(in: .whitespaces))?.queryItems else { return nil }
+        guard let url = URL(text: text.trimmingCharacters(in: .whitespaces)),
+              let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems else { return nil }
         func value(_ names: [String]) -> String? { items.first { names.contains($0.name) }?.value.flatMap { $0.isEmpty ? nil : $0 } }
         guard let user = value(["user", "u"]), var password = value(["password", "p"]) else { return nil }
         if password.hasPrefix(encodedPasswordPrefix) {

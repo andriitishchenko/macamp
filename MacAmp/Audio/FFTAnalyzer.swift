@@ -23,7 +23,7 @@ enum VisualizerPCMFeed {
         var blockFrames = 0
     }
 
-    private static let buffer = OSAllocatedUnfairLock(initialState: Buffer())
+    private static let buffer = UnfairLock(initialState: Buffer())
 
     static func setActive(_ active: Bool) {
         buffer.withLock {
@@ -39,7 +39,7 @@ enum VisualizerPCMFeed {
     /// `gain` undoes the volume control, as for the spectrum and the oscilloscope
     static func add(_ audio: AVAudioPCMBuffer, gain: Float = 1) {
         guard let channels = audio.floatChannelData else { return }
-        buffer.withLockIfAvailableUnchecked { buffer in
+        buffer.withLockIfAvailable { buffer in
             guard buffer.isActive else { return }
             let count = min(Int(audio.frameLength), capacity)
             let stride = audio.stride
@@ -75,7 +75,7 @@ enum VisualizerPCMFeed {
 
     /// Takes the envelope gathered since the last call: min, max pairs, oldest first
     static func consumeEnvelope(_ read: ([Float]) -> Void) {
-        buffer.withLockUnchecked { buffer in
+        buffer.withLock { buffer in
             guard !buffer.envelope.isEmpty else { return }
             read(buffer.envelope)
             buffer.envelope.removeAll(keepingCapacity: true)
@@ -86,7 +86,7 @@ enum VisualizerPCMFeed {
     static var sampleRate: Double { buffer.withLock { $0.sampleRate } }
 
     static func consume(_ read: (UnsafePointer<Float>, Int) -> Void) {
-        buffer.withLockUnchecked { buffer in
+        buffer.withLock { buffer in
             guard buffer.frameCount > 0 else { return }
             buffer.samples.withUnsafeBufferPointer {
                 read($0.baseAddress!, buffer.frameCount)

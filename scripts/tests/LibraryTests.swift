@@ -62,20 +62,22 @@ func libraryTests() {
 
         // A media server's or plug-in's folder: a lone ".." above the tracks takes one row, the tracks the rest
         struct Row: Identifiable { let id: Int }
-        let lists = VStack(spacing: 0) {
-            MediaListView(rows: [Row(id: 0)], columns: [("Folder", 100, .leading, { _ in ".." })], selection: .constant([]),
+        func lists(folders: Int) -> some View { VStack(spacing: 0) {
+            MediaListView(rows: (0..<folders).map(Row.init), columns: [("Folder", 100, .leading, { _ in ".." })], selection: .constant([]),
                           autosave: "Test.\(UUID().uuidString)", fitsRows: true) { _, _ in }
             MediaListView(rows: (1...50).map(Row.init), columns: [("Title", 100, .leading, { "\($0.id)" })], selection: .constant([]),
                           autosave: "Test.\(UUID().uuidString)") { _, _ in }
-        }.frame(width: 200, height: 300)
-        let host = NSHostingView(rootView: lists)
-        host.frame = NSRect(x: 0, y: 0, width: 200, height: 300)
-        host.layoutSubtreeIfNeeded()
+        } }
         func containers(_ view: NSView) -> [SkinnedListContainer] { (view as? SkinnedListContainer).map { [$0] } ?? view.subviews.flatMap(containers) }
-        let heights = containers(host).map(\.frame.height).sorted()
-        let row = AppConstants.Library.rowHeight
-        assertEqual(heights, [row * 2 + AppConstants.Library.headerBorder, 300 - row * 2 - AppConstants.Library.headerBorder],
-                    "The folder list fits its one row, the track list fills the page")
+        let row = AppConstants.Library.rowHeight, one = row * 2 + AppConstants.Library.headerBorder
+        for (folders, width, height, what) in [(1, 200.0, one, "The folder list fits its one row, the track list fills the page"),
+                                               (1, 60.0, one + 14, "Columns wider than the page: room for the horizontal scrollbar"),
+                                               (100, 200.0, 150, "Many folders: half the page")] {
+            let host = NSHostingView(rootView: lists(folders: folders).frame(width: width, height: 300))
+            host.frame = NSRect(x: 0, y: 0, width: width, height: 300)
+            for _ in 0..<2 { host.layoutSubtreeIfNeeded(); _ = spinRunLoop(until: { false }, timeout: 0.05) }
+            assertEqual(containers(host).map(\.frame.height).sorted(), [height, 300 - height], what)
+        }
     }
 
     testGroup("Library font matching and scrolling while open") {
@@ -429,6 +431,9 @@ func libraryTests() {
         assertTrue(Subsonic.savedPassword(server: "http://music.local:4533", user: "admin") == nil, "An empty password removes it")
         assertTrue(Subsonic.credentials(in: "http://h/rest/ping.view?u=bob&p=enc:736563726574")! == ("bob", "secret"), "u= / p=enc: hex")
         assertTrue(Subsonic.credentials(in: "http://music.local:4533") == nil, "A plain address has none")
+        let unencoded = "http://h/моя музыка/login.view?user=guest&password=my пароль"
+        assertTrue(Subsonic.credentials(in: unencoded).map { $0 == ("guest", "my пароль") } == true, "A link that isn't percent-encoded")
+        assertTrue(!Subsonic.normalized(unencoded).contains("password"), "Its password doesn't stay in the address")
 
         // Saved server answers (OpenSubsonic examples; Cyrillic; empty results come without the array)
         let artists = Data("""

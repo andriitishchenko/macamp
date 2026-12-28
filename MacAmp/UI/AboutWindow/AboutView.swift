@@ -88,9 +88,8 @@ public struct AboutView: View {
                         .foregroundColor(Win32Colors.text)
                     
                     // 2.95 sent you to winamp.com; MacAmp's updates live on its own page
-                    Link("alexrel.com/macamp", destination: AppConstants.App.website)
+                    Link(destination: AppConstants.App.website) { Text("alexrel.com/macamp").underline() }
                         .font(.system(size: 11))
-                        .underline()
                     
                     Text("for updates.")
                         .font(.system(size: 11))

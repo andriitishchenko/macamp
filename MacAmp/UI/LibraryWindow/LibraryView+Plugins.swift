@@ -17,7 +17,7 @@ struct PluginSourcePage: View {
     /// A plug-in's folder id is never empty
     static let upRow = PluginLibraryFolder(id: "", title: "..")
     /// Typing: one search once it stops
-    static let searchDelay: Duration = .milliseconds(300)
+    static let searchDelay: TimeInterval = 0.3
 
     private struct Load: Equatable {
         let folder: String
@@ -73,7 +73,7 @@ struct PluginSourcePage: View {
         selection = []
         status = "Loading..."
         if !query.isEmpty {
-            do { try await Task.sleep(for: Self.searchDelay) } catch { return }
+            do { try await Task.sleep(seconds: Self.searchDelay) } catch { return }
         }
         do {
             let result = try await PlayerCoordinator.shared.generalPlugins.browse(source.id, folder: folder, query: query.isEmpty ? nil : query)

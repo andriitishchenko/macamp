@@ -1177,7 +1177,7 @@ func audioTests() {
                 let lines = (first..<first + 5).map { "#EXTINF:1.0,\nseg\($0).ts" }.joined(separator: "\n")
                 return ("application/vnd.apple.mpegurl", Data("#EXTM3U\n#EXT-X-TARGETDURATION:1\n#EXT-X-MEDIA-SEQUENCE:\(first)\n\(lines)\n".utf8))
             }
-            let n = Int(path.split(separator: "seg").last?.split(separator: ".").first ?? "") ?? -1
+            let n = Int(path.components(separatedBy: "seg").last?.split(separator: ".").first ?? "") ?? -1
             lock.withLock { fetched.append(n) }
             return ("video/MP2T", segments[n % 2])
         }
@@ -1199,7 +1199,7 @@ func audioTests() {
                 let lines = (first..<first + 5).map { "#EXTINF:1.0,\nseg\($0).ts" }.joined(separator: "\n")
                 return ("application/vnd.apple.mpegurl", Data("#EXTM3U\n#EXT-X-TARGETDURATION:1\n#EXT-X-MEDIA-SEQUENCE:\(first)\n\(lines)\n".utf8))
             }
-            let n = Int(path.split(separator: "seg").last?.split(separator: ".").first ?? "") ?? -1
+            let n = Int(path.components(separatedBy: "seg").last?.split(separator: ".").first ?? "") ?? -1
             lock.withLock { heard.append(n) }
             return ("video/MP2T", segments[n % 2])
         }

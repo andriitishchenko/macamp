@@ -19,7 +19,7 @@ build_library() {
     export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:/Applications/CMake.app/Contents/bin"
     command -v cmake >/dev/null || { echo "error: projectM requires CMake 3.21 or later." >&2; exit 1; }
     cmake -S "$source_dir" -B "$output_dir/cmake" -DCMAKE_BUILD_TYPE=Release \
-        -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 \
+        -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 \
         -DCMAKE_INSTALL_PREFIX="$prefix" -DENABLE_SYSTEM_PROJECTM_EVAL=OFF -DENABLE_PLAYLIST=OFF \
         -DBUILD_TESTING=OFF -DENABLE_SDL_UI=OFF -DBUILD_SHARED_LIBS=ON >/dev/null
     cmake --build "$output_dir/cmake" -j"$(sysctl -n hw.ncpu)" >/dev/null

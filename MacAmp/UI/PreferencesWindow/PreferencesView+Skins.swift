@@ -148,7 +148,7 @@ struct BookmarksSection: View {
         guard !file.isEmpty else { return }
         var updated = bookmark
         updated.title = title.isEmpty ? bookmark.title : title
-        updated.url = file.contains("://") ? (URL(string: file) ?? bookmark.url) : URL(fileURLWithPath: (file as NSString).expandingTildeInPath)
+        updated.url = file.contains("://") ? (URL(text: file) ?? bookmark.url) : URL(fileURLWithPath: (file as NSString).expandingTildeInPath)
         store.update(updated)
     }
 }

@@ -29,7 +29,7 @@ public final class LibraryDatabase: @unchecked Sendable {
     private var statementFailed = false
     private let saves = DispatchQueue(label: "macamp.library.saves", qos: .utility)
     /// The newest library waiting for `saves`; an older one still waiting needn't be written
-    private let waiting = OSAllocatedUnfairLock<LibrarySnapshot?>(initialState: nil)
+    private let waiting = UnfairLock<LibrarySnapshot?>(initialState: nil)
     private static let log = Logger(category: "Library")
 
     public struct LibrarySnapshot {
@@ -420,7 +420,7 @@ public final class LibraryDatabase: @unchecked Sendable {
     }
 
     private static func storedURL(_ raw: String) -> URL {
-        raw.contains("://") ? (URL(string: raw) ?? URL(fileURLWithPath: raw)) : URL(fileURLWithPath: raw)
+        raw.contains("://") ? (URL(text: raw) ?? URL(fileURLWithPath: raw)) : URL(fileURLWithPath: raw)
     }
 
     static func bind(_ stmt: OpaquePointer, _ index: Int32, _ value: String) {

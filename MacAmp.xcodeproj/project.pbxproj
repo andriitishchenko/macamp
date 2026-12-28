@@ -199,6 +199,7 @@
 		AA8D626D76CA362C69BE8475 /* AirPlayRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA9C4D3072E50F821AC59AB7 /* AirPlayRoute.swift */; };
 		AA517F3009D071092280843B /* SkinAccessibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA021371679F44530269F12F /* SkinAccessibility.swift */; };
 		AA2E017E903A43E7B1E76EA9 /* PlaylistWindowView+Accessibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA93965E0781250C6372BB2D /* PlaylistWindowView+Accessibility.swift */; };
+		AAF93766E8C5A25C385AEC67 /* SystemCompatibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA6844BC929CBEDFFAD5C2AE /* SystemCompatibility.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -393,6 +394,7 @@
 		AA9C4D3072E50F821AC59AB7 /* AirPlayRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirPlayRoute.swift; sourceTree = "<group>"; };
 		AA021371679F44530269F12F /* SkinAccessibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkinAccessibility.swift; sourceTree = "<group>"; };
 		AA93965E0781250C6372BB2D /* PlaylistWindowView+Accessibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlaylistWindowView+Accessibility.swift"; sourceTree = "<group>"; };
+		AA6844BC929CBEDFFAD5C2AE /* SystemCompatibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemCompatibility.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -558,6 +560,7 @@
 				E6C2B3D4F5061728394A5B6D /* GeneralPlugins+Audio.swift */,
 				AA8B2E3F40516273849506B7 /* GeneralPlugins+Playlist.swift */,
 				AA8B2E3F40516273849506C9 /* GeneralPlugins+Player.swift */,
+				AA6844BC929CBEDFFAD5C2AE /* SystemCompatibility.swift */,
 );
 			path = "Core";
 			sourceTree = "<group>";
@@ -1140,6 +1143,7 @@
 				AA8D626D76CA362C69BE8475 /* AirPlayRoute.swift in Sources */,
 				AA517F3009D071092280843B /* SkinAccessibility.swift in Sources */,
 				AA2E017E903A43E7B1E76EA9 /* PlaylistWindowView+Accessibility.swift in Sources */,
+				AAF93766E8C5A25C385AEC67 /* SystemCompatibility.swift in Sources */,
 );
 			runOnlyForDeploymentPostprocessing = 0;
 		};

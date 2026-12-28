@@ -174,7 +174,7 @@ public struct TrackInfoView: View {
         .frame(minWidth: 600)
         .background(Win32Colors.dialogBg)
         // Measured after this update has laid the line out
-        .onChange(of: viewModel.statusMessage == nil) { DispatchQueue.main.async { onHeightChange?() } }
+        .onChange(of: viewModel.statusMessage == nil) { _ in DispatchQueue.main.async { onHeightChange?() } }
     }
     
     // MARK: ID3v1 (left)
@@ -424,7 +424,7 @@ private struct CommentEditor: View {
         TextEditor(text: $text)
             .font(.system(size: 11))
             .foregroundColor(isEnabled ? Win32Colors.text : Win32Colors.textDisabled)
-            .scrollContentBackground(.hidden)
+            .hidesScrollBackground()
             .background(isEnabled ? Color.white : Win32Colors.dialogBg)
             .frame(height: 52)
             .win32Sunken()

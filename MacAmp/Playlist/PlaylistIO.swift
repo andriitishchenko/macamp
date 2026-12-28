@@ -84,11 +84,11 @@ public enum PlaylistIO {
     /// `fragment`: look for MacAmp's own fragment (once: the file part before it is resolved without, so many "#" don't recurse)
     static func resolveEntry(_ rawEntry: String, baseURL: URL, fragment: Bool = true) -> URL {
         let entry = rawEntry.trimmingCharacters(in: .whitespaces)
-        if entry.lowercased().hasPrefix("file://"), let url = URL(string: entry) {
+        if entry.lowercased().hasPrefix("file://"), let url = URL(text: entry) {
             return url
         }
         if entry.contains("://") {
-            return URL(string: entry) ?? URL(fileURLWithPath: entry)
+            return URL(text: entry) ?? URL(fileURLWithPath: entry)
         }
         // MacAmp's own "#t=start,end" (a CUE track) or "#track=N" (a song of an NSF) after the path; a "#" that is
         // part of a file name ("Song #1.mp3") stays in it: it isn't one of those

@@ -135,7 +135,7 @@ public struct PreferencesView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .overlayScrollers()
                 }
-                .scrollBounceBehavior(.basedOnSize)
+                .bouncesOnlyWhenScrollable()
                 .background(Color.white)
                 .win32Sunken()
                 .frame(width: 165)
@@ -176,7 +176,7 @@ public struct PreferencesView: View {
                     .padding(.trailing, 6)
                     .overlayScrollers()
                 }
-                .scrollBounceBehavior(.basedOnSize)
+                .bouncesOnlyWhenScrollable()
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }

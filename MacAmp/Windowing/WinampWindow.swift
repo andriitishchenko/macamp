@@ -97,13 +97,20 @@ final class ScaledHostingContent: NSView {
         self.hosting = hosting
         logicalSize = size ?? hosting.fittingSize
         measureContent = { [unowned hosting] in
+            guard #available(macOS 13, *) else {
+                // A new root view is laid out at once; a change published by `zoom` only on the next pass (measured on 12.7)
+                hosting.rootView = ScaledContent(content: content, zoom: zoom, isMeasuring: true)
+                defer { hosting.rootView = ScaledContent(content: content, zoom: zoom) }
+                let size = hosting.fittingSize
+                return NSSize(width: size.width * zoom.value, height: size.height * zoom.value)
+            }
             // With no sizing options fittingSize ignores SwiftUI (measured: a 28 pt tall box); on just while measuring
             hosting.sizingOptions = [.intrinsicContentSize]
             defer { hosting.sizingOptions = [] }
             return hosting.fittingSize
         }
         super.init(frame: NSRect(origin: .zero, size: logicalSize))
-        hosting.sizingOptions = []
+        if #available(macOS 13, *) { hosting.sizingOptions = [] }
         hosting.frame = bounds
         hosting.autoresizingMask = [.width, .height]
         addSubview(hosting)
@@ -117,17 +124,22 @@ final class ScaledHostingContent: NSView {
 
     override func layout() {
         super.layout()
-        guard insideScaledFrame else { return }
+        guard insideScaledFrame else {
+            zoom.setSize(bounds.size)
+            return
+        }
         // SwiftUI handles input at window scale even though the skin around it uses logical pixels.
         let size = convert(bounds, to: nil).size
         if size != hostedSize {
             // NSHostingView lays SwiftUI out again only when its frame changes, and a new interface scale changes just
             // the bounds (the frame stays in skin pixels): measured, 200% → 100% left the Library laid out doubled
-            hosting.frame = bounds.insetBy(dx: 0, dy: 0.5)
+            // Outwards: an empty plug-in bar inset is a null rect, which AppKit on macOS 12 refuses with an exception
+            hosting.frame = bounds.insetBy(dx: 0, dy: -0.5)
             hostedSize = size
         }
         hosting.frame = bounds
         hosting.bounds.size = size
+        zoom.setSize(size)
         let scale = PersistenceManager.shared.state.interfaceScale.multiplier
         if zoom.value != scale { zoom.value = scale }
     }
@@ -171,24 +183,46 @@ private final class CrispHostingView<Content: View>: NSHostingView<Content> {
 
 fileprivate final class HostingZoom: ObservableObject {
     @Published var value: CGFloat = 1
+    /// macOS 12 has no Layout protocol: the content's frame comes from here
+    @Published private(set) var size: NSSize?
+
+    func setSize(_ new: NSSize) {
+        if #available(macOS 13, *) { return }
+        if size != new { size = new }
+    }
 }
 
 private struct ScaledContent<Content: View>: View {
     let content: Content
     @ObservedObject var zoom: HostingZoom
+    /// macOS 12 only: at the content's own size, to measure it
+    var isMeasuring = false
 
     var body: some View {
-        ZoomLayout(zoom: zoom.value) {
+        zoomed.environment(\.colorScheme, .light)
+    }
+
+    @ViewBuilder private var zoomed: some View {
+        if #available(macOS 13, *) {
+            ZoomLayout(zoom: zoom.value) {
+                content
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .scaleEffect(zoom.value, anchor: .topLeading)
+            }
+        } else {
+            let size = isMeasuring ? nil : zoom.size
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(width: size.map { $0.width / zoom.value }, height: size.map { $0.height / zoom.value })
                 .scaleEffect(zoom.value, anchor: .topLeading)
+                .frame(width: size?.width, height: size?.height, alignment: .topLeading)
         }
-        .environment(\.colorScheme, .light)
     }
 }
 
 /// Lays the content out in the container's size divided by `zoom` (scaleEffect then fills the container). Unlike a
 /// GeometryReader it reports the content's own size, so a dialog is measured through the view that will show it.
+@available(macOS 13, *)
 private struct ZoomLayout: Layout {
     let zoom: CGFloat
 

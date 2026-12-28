@@ -2,7 +2,7 @@
 
 [![Release](https://img.shields.io/github/v/release/alexrel/macamp?label=release&color=2a8a2a)](https://github.com/alexrel/macamp/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/alexrel/macamp/total?color=2a8a2a)](https://github.com/alexrel/macamp/releases)
-![macOS 14+](https://img.shields.io/badge/macOS-14%2B-555?logo=apple)
+![macOS 12+](https://img.shields.io/badge/macOS-12%2B-555?logo=apple)
 ![Apple Silicon and Intel](https://img.shields.io/badge/Apple%20Silicon%20%26%20Intel-universal-555)
 ![Swift 5](https://img.shields.io/badge/Swift-5-F05138?logo=swift&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -14,7 +14,7 @@ the same windows, skins, menus, Preferences, dialogs and hotkeys as Winamp 2.95,
 (paused ≈ 0.01%, playing with the visualizer ≈ 2–3% on an M1). Modern things live under the hood.
 
 **Download:** [latest release](https://github.com/alexrel/macamp/releases/latest) (DMG, Apple Silicon and Intel,
-macOS 14 Sonoma or later).
+macOS 12 Monterey or later).
 
 <p align="center"><img src=".github/readme/skins.webp" width="820" alt="MacAmp main window, equalizer and playlist docked together, fanned out in different classic skins"></p>
 

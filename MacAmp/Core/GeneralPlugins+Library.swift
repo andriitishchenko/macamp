@@ -148,7 +148,7 @@ extension GeneralPluginHost {
                     guard let title = item["title"] as? String, !title.isEmpty else { return refuse("a folder needs a title") }
                     page.folders.append(PluginLibraryFolder(id: folder, title: String(title.prefix(Constants.statusLimit))))
                 case (nil, let raw as String):
-                    guard let url = URL(string: raw), isOwnEntry(url, of: id) else { return refuse("a track's url is this plug-in's plugin:// entry") }
+                    guard let url = URL(text: raw), isOwnEntry(url, of: id) else { return refuse("a track's url is this plug-in's plugin:// entry") }
                     guard let title = (item["title"] ?? "") as? String, let artist = (item["artist"] ?? "") as? String,
                           let album = (item["album"] ?? "") as? String else { return refuse("title, artist and album must be strings") }
                     guard let duration = number(item["duration"] ?? 0), (0..<AppConstants.Audio.maxTrackSeconds).contains(duration) else {

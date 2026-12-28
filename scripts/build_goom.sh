@@ -23,7 +23,7 @@ trap 'rm -rf "$STAGING"' EXIT
     cd "$SOURCE"
     xcrun clang -std=gnu11 -O2 -fwrapv -fvisibility=hidden \
         -Wno-pointer-sign -Wno-absolute-value -Wno-deprecated-non-prototype -Wno-comment \
-        -arch arm64 -arch x86_64 -mmacosx-version-min=14.0 \
+        -arch arm64 -arch x86_64 -mmacosx-version-min=12.0 \
         -dynamiclib -install_name @rpath/libgoom.dylib -current_version 1.99.4 \
         MacAmpGoom.c core/{filters,gfontlib,goom_core,graphic,ifs,ifs_display,lines,readme,surf3d,surface,tentacle3d}.c \
         -o "$STAGING/libgoom.dylib"

@@ -203,7 +203,7 @@ struct SubsonicPrefsGroup: View {
                               selection: Binding(get: { selection }, set: { select($0); status = "" }), height: AppConstants.Library.foldersListHeight)
                     .frame(maxWidth: .infinity)
                 field("Server:", Win32TextField("http://localhost:4533", text: $server))
-                    .onChange(of: server) { _, text in
+                    .onChange(of: server) { text in
                         // A pasted login link: user and password go to their boxes, the address keeps the server only
                         guard let found = Subsonic.credentials(in: text) else { return }
                         user = found.user

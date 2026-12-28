@@ -69,7 +69,7 @@ public struct Win32NumberField: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .buttonRepeatBehavior(.enabled)
+        .repeatsWhileHeld()
         .focusable(false)
     }
 }

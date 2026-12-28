@@ -84,7 +84,7 @@ public enum RadioProviders {
             return parseIcecastXML(data, limit: limit)
         case .custom:
             let trimmed = customURL.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard let url = URL(string: trimmed), ["http", "https"].contains(url.scheme?.lowercased() ?? "") else {
+            guard let url = URL(text: trimmed), ["http", "https"].contains(url.scheme?.lowercased() ?? "") else {
                 throw URLError(.badURL)
             }
             let data = try await fetchData(url, timeout: requestTimeout)
@@ -159,8 +159,8 @@ public enum RadioProviders {
     /// Every language macOS knows by its one-word English name, as Radio Browser names them ("russian", "korean")
     static let languageNames: Set<String> = {
         let english = Locale(identifier: "en")
-        return Set(Locale.LanguageCode.isoLanguageCodes.compactMap { code -> String? in
-            guard let name = english.localizedString(forLanguageCode: code.identifier)?.lowercased(), name.count >= 4,
+        return Set(Locale.isoLanguageCodes.compactMap { code -> String? in
+            guard let name = english.localizedString(forLanguageCode: code)?.lowercased(), name.count >= 4,
                   name.allSatisfy(\.isLetter) else { return nil }
             return name
         }).subtracting(notLanguageWords)

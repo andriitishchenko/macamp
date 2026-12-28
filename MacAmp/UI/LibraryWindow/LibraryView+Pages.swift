@@ -117,9 +117,9 @@ struct RadioPage: View {
             reloadLocal()
             sync(force: false)
         }
-        .onChange(of: search) { _, _ in reloadLocal() }
-        .onChange(of: genre) { _, _ in reloadLocal() }
-        .onChange(of: bandwidth) { _, _ in reloadLocal() }
+        .onChange(of: search) { _ in reloadLocal() }
+        .onChange(of: genre) { _ in reloadLocal() }
+        .onChange(of: bandwidth) { _ in reloadLocal() }
     }
 
     /// Filters the local copy (Preferences ▸ Library ▸ Internet Radio: sources and preferred languages)

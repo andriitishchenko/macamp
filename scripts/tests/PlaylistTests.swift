@@ -9,6 +9,16 @@ import CGoom
 @testable import MacAmp
 
 func playlistTests() {
+    testGroup("Addresses typed or listed without percent-encoding (macOS 12's URL gives nil)") {
+        for (text, encoded) in [("http://a.com/my song.mp3", "http://a.com/my%20song.mp3"), ("http://a.com/Кино.mp3", "http://a.com/%D0%9A%D0%B8%D0%BD%D0%BE.mp3"),
+                                ("http://a.com/100%.mp3", "http://a.com/100%25.mp3"), ("http://a.com/a%20b.mp3", "http://a.com/a%20b.mp3"),
+                                ("http://a.com/a b#c#d.mp3", "http://a.com/a%20b#c%23d.mp3")] {
+            assertEqual(URL(text: text)?.absoluteString, encoded, text)
+        }
+        assertEqual(URL(text: "seg 1.ts", relativeTo: URL(string: "http://a.com/live/"))?.absoluteString, "http://a.com/live/seg%201.ts", "Relative")
+        assertTrue(URL(text: "") == nil && URL(text: "http:// bad.com/") == nil, "Not an address")
+    }
+
     testGroup("Batch metadata reads preserve playlist order and identity") {
         let entries = (0..<(AppConstants.Audio.metadataReaderLimit * 3)).map { index in
             TrackItem.entry(url: URL(string: "https://example.test/\(index)")!, title: "Song \(index)")

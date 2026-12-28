@@ -36,6 +36,7 @@ struct MediaListView<Row: Identifiable>: NSViewRepresentable where Row.ID: Hasha
 
     func makeNSView(context: Context) -> SkinnedListContainer { context.coordinator.container }
 
+    @available(macOS 13, *) // macOS 12: fittedRows
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: SkinnedListContainer, context: Context) -> CGSize? {
         guard fitsRows else { return nil }
         let size = proposal.replacingUnspecifiedDimensions()
@@ -45,6 +46,7 @@ struct MediaListView<Row: Identifiable>: NSViewRepresentable where Row.ID: Hasha
     func updateNSView(_ view: SkinnedListContainer, context: Context) {
         let c = context.coordinator
         order?.list = c
+        if #unavailable(macOS 13) { view.fittedRows = fitsRows ? rows.count : nil }
         let byID = Dictionary(self.rows.map { (AnyHashable($0.id), $0) }, uniquingKeysWith: { a, _ in a })
         func pick(_ ids: [AnyHashable]) -> [Row] { ids.compactMap { byID[$0] } }
         c.pinsFirstRow = pinsFirstRow

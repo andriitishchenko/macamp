@@ -418,11 +418,15 @@ struct Win32MenuTitle: NSViewRepresentable {
     let title: String
     let items: () -> [NSMenuItem]
 
-    func makeNSView(context: Context) -> TitleView { TitleView(title: title, items: items) }
+    func makeNSView(context: Context) -> TitleView {
+        let view = TitleView(title: title, items: items)
+        view.keepIntrinsicSize()
+        return view
+    }
     func updateNSView(_ view: TitleView, context: Context) { view.items = items }
+    @available(macOS 13, *) // macOS 12: intrinsicContentSize
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: TitleView, context: Context) -> CGSize? {
-        CGSize(width: nsView.title.size(withAttributes: TitleView.attributes).width + TitleView.padding * 2,
-               height: Self.height)
+        nsView.intrinsicContentSize
     }
 
     final class TitleView: NSView {
@@ -435,6 +439,9 @@ struct Win32MenuTitle: NSViewRepresentable {
         static let attributes: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.black]
 
         let title: String
+        override var intrinsicContentSize: NSSize {
+            NSSize(width: title.size(withAttributes: Self.attributes).width + Self.padding * 2, height: Win32MenuTitle.height)
+        }
         var items: () -> [NSMenuItem]
         private var isOpen = false
         private var isHovered = false

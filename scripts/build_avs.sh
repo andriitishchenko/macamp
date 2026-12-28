@@ -24,7 +24,7 @@ cd "$SOURCE/avs"
 CXX_SOURCES=(vis_avs/*.cpp uuid.cpp 3rdparty/md_fft.cpp 3rdparty/pevents.cpp)
 C_SOURCES=(platform.c platform_macos.c 3rdparty/WDL-EEL2/eel2/nseel-*.c)
 # NO_MMX: the C fallbacks of the old MMX asm. EEL_TARGET_PORTABLE: EEL2 interprets expressions, no executable memory.
-COMMON=(-O2 -fvisibility=hidden -w -mmacosx-version-min=14.0 -DNO_MMX -DNO_FFMPEG -D_USE_MATH_DEFINES -DWFMO
+COMMON=(-O2 -fvisibility=hidden -w -mmacosx-version-min=12.0 -DNO_MMX -DNO_FFMPEG -D_USE_MATH_DEFINES -DWFMO
         -DEEL_TARGET_PORTABLE -DSIMD_MODE_X86_SSE)
 
 for ARCH in arm64 x86_64; do
@@ -36,7 +36,7 @@ for ARCH in arm64 x86_64; do
         'xcrun clang++ -std=c++14 "$@" -c "{}" -o "$OBJ/$(echo "{}" | tr / _).o"' _ "${COMMON[@]}" "${FLAGS[@]}"
     printf '%s\n' "${C_SOURCES[@]}" | xargs -P "$JOBS" -I{} /bin/bash -c \
         'xcrun clang -std=gnu11 "$@" -c "{}" -o "$OBJ/$(echo "{}" | tr / _).o"' _ "${COMMON[@]}" "${FLAGS[@]}"
-    xcrun clang++ -arch "$ARCH" -mmacosx-version-min=14.0 -dynamiclib -install_name @rpath/libavs.dylib \
+    xcrun clang++ -arch "$ARCH" -mmacosx-version-min=12.0 -dynamiclib -install_name @rpath/libavs.dylib \
         -current_version 2.82 "$OBJ"/*.o -o "$STAGING/libavs-$ARCH.dylib"
 done
 lipo -create "$STAGING/libavs-arm64.dylib" "$STAGING/libavs-x86_64.dylib" -output "$STAGING/libavs.dylib"

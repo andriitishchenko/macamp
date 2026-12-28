@@ -133,7 +133,7 @@ public enum Win32Dialog {
                     .background(Color.white)
                     .win32Sunken()
                     .onAppear { if let index = model.selected { proxy.scrollTo(index, anchor: .center) } }
-                    .onChange(of: model.selected) { _, index in if let index { proxy.scrollTo(index, anchor: .center) } }
+                    .onChange(of: model.selected) { index in if let index { proxy.scrollTo(index, anchor: .center) } }
                 }
                 HStack(spacing: 6) {
                     Text(model.query.isEmpty ? "\(model.items.count)" : "\(model.matches.count) / \(model.items.count)")
@@ -356,10 +356,15 @@ public enum Win32Dialog {
             self.action = action
         }
 
-        func makeNSView(context: Context) -> Win32PushButton { Win32PushButton(title: title, isDefault: isDefault) }
+        func makeNSView(context: Context) -> Win32PushButton {
+            let button = Win32PushButton(title: title, isDefault: isDefault)
+            button.keepIntrinsicSize()
+            return button
+        }
         func updateNSView(_ button: Win32PushButton, context: Context) { button.onPress = action }
+        @available(macOS 13, *) // macOS 12: intrinsicContentSize
         func sizeThatFits(_ proposal: ProposedViewSize, nsView: Win32PushButton, context: Context) -> CGSize? {
-            CGSize(width: max(75, nsView.attributedTitle.size().width + 16), height: 23)
+            nsView.intrinsicContentSize
         }
     }
 }
@@ -369,6 +374,8 @@ public enum Win32Dialog {
 final class Win32PushButton: NSButton {
     var onPress: (() -> Void)?
     private let isDefault: Bool
+
+    override var intrinsicContentSize: NSSize { NSSize(width: max(75, attributedTitle.size().width + 16), height: 23) }
 
     init(title: String, isDefault: Bool) {
         self.isDefault = isDefault

@@ -96,7 +96,10 @@ final class SkinnedListContainer: NSView {
     override func layout() {
         super.layout()
         if lastWidth > 0, bounds.width > 0, bounds.width != lastWidth { onWidthChange?(lastWidth, bounds.width) }
-        if bounds.width > 0 { lastWidth = bounds.width }
+        if bounds.width > 0, bounds.width != lastWidth {
+            lastWidth = bounds.width
+            if fittedRows != nil { invalidateIntrinsicContentSize() } // the horizontal scrollbar comes and goes with the width
+        }
         // Scrollbars appear only when the content overflows; one may make room for the other
         let header = table.headerView?.frame.height ?? 0
         let contentWidth = table.tableColumns.reduce(0) { $0 + $1.width }
@@ -107,7 +110,10 @@ final class SkinnedListContainer: NSView {
             showV = contentHeight > bounds.height - header - (showH ? 14 : 0)
         }
         let w = bounds.width - (showV ? 14 : 0), h = bounds.height - (showH ? 14 : 0)
+        let top = clipRect.minY
         scrollView.frame = NSRect(x: 0, y: 0, width: max(0, w), height: max(0, h))
+        // macOS 12 adds the header's inset without moving the rows: the first one opened under the header
+        if clipRect.minY != top { setOrigin(NSPoint(x: clipRect.minX, y: top)) }
         vbar.isHidden = !showV
         hbar.isHidden = !showH
         vbar.frame = NSRect(x: w, y: 0, width: 14, height: h)
@@ -120,6 +126,20 @@ final class SkinnedListContainer: NSView {
     func fittingHeight(rows: Int, width: CGFloat) -> CGFloat {
         let contentWidth = table.tableColumns.reduce(0) { $0 + $1.width }
         return (table.headerView?.frame.height ?? 0) + CGFloat(rows) * table.rowHeight + (contentWidth > width ? 14 : 0)
+    }
+
+    /// macOS 12, which has no sizeThatFits: no taller than this many rows (nil: all the room there is)
+    var fittedRows: Int? {
+        didSet {
+            guard fittedRows != oldValue else { return }
+            setContentHuggingPriority(fittedRows == nil ? .defaultLow : .required, for: .vertical)
+            setContentCompressionResistancePriority(.defaultLow, for: .vertical) // or many folders push the tracks out
+            invalidateIntrinsicContentSize()
+        }
+    }
+    override var intrinsicContentSize: NSSize {
+        NSSize(width: NSView.noIntrinsicMetric,
+               height: fittedRows.map { fittingHeight(rows: $0, width: bounds.width > 0 ? bounds.width : .infinity) } ?? NSView.noIntrinsicMetric)
     }
 
     private func updateBars() {

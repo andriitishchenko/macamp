@@ -79,7 +79,7 @@ public final class HLSStreamSession: RadioStreamSession {
                 }
                 if playlist.isEnded { break }
                 // RFC 8216 §6.3.4: reload a live playlist after half its target duration
-                try await Task.sleep(for: .seconds(max(1, playlist.targetDuration / 2)))
+                try await Task.sleep(seconds: max(1, playlist.targetDuration / 2))
                 playlist = HLSPlaylist.parse(try await text(media), base: media)
             }
             if !Task.isCancelled { onFinished?(nil) }
@@ -133,7 +133,7 @@ struct HLSPlaylist {
                 if line.hasPrefix("#EXT-X-STREAM-INF:") {
                     pendingVariant = (Int(attributes["BANDWIDTH"] ?? "") ?? 0, attributes["CODECS"] ?? "")
                 } else if line.hasPrefix("#EXT-X-MEDIA:"), attributes["TYPE"] == "AUDIO", let uri = attributes["URI"],
-                          let url = URL(string: uri, relativeTo: base)?.absoluteURL, MacAmpNetwork.isWeb(url) {
+                          let url = URL(text: uri, relativeTo: base)?.absoluteURL, MacAmpNetwork.isWeb(url) {
                     playlist.audioRenditions.append(url)
                 } else if line.hasPrefix("#EXT-X-MEDIA-SEQUENCE:") {
                     // Segment numbers are added to it: kept far from Int's ends so the sums can't trap
@@ -148,7 +148,7 @@ struct HLSPlaylist {
                 } else if line.hasPrefix("#EXT-X-MAP:") {
                     playlist.hasInitSection = true
                 }
-            } else if let url = URL(string: line, relativeTo: base)?.absoluteURL {
+            } else if let url = URL(text: line, relativeTo: base)?.absoluteURL {
                 // A station's playlist points only at the web, never at files on this Mac
                 guard MacAmpNetwork.isWeb(url) else { pendingVariant = nil; continue }
                 if let variant = pendingVariant {

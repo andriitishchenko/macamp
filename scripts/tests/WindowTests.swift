@@ -384,7 +384,7 @@ struct SizeProbe: View {
     let measured: MeasuredSize
     var body: some View {
         GeometryReader { g in
-            Color.clear.onAppear { measured.size = g.size }.onChange(of: g.size) { _, size in measured.size = size }
+            Color.clear.onAppear { measured.size = g.size }.onChange(of: g.size) { size in measured.size = size }
         }
     }
 }

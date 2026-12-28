@@ -299,7 +299,7 @@ struct MediaListPage: View {
             if searchable {
                 SearchBar(text: $search)
                     .onAppear { if PersistenceManager.shared.state.libraryRememberSearch { search = PersistenceManager.shared.state.librarySearches[searchKey] ?? "" } }
-                    .onChange(of: search) { _, value in
+                    .onChange(of: search) { value in
                         guard PersistenceManager.shared.state.libraryRememberSearch else { return }
                         PersistenceManager.shared.state.librarySearches[searchKey] = value
                         PersistenceManager.shared.scheduleSave()

@@ -213,7 +213,7 @@ extension PreferencesView {
                 }
             }
             // A code came or went (the plug-in started, Tailscale came up): the Configure window fits it again
-            .onChange(of: image == nil) {
+            .onChange(of: image == nil) { _ in
                 DispatchQueue.main.async { (PreferencesWindow.sharedController?.window as? PreferencesWindow)?.pluginDialog?.refitScaledDialog() }
             }
         }

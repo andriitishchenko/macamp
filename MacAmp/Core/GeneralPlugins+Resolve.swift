@@ -71,7 +71,7 @@ extension GeneralPluginHost {
     func wait(for process: GeneralPluginProcess, _ id: String, timeout: TimeInterval, until isDone: () -> Bool) async throws {
         let deadline = Date().addingTimeInterval(timeout)
         while !isDone(), processes[id] === process, Date() < deadline {
-            try await Task.sleep(for: Constants.answerPollInterval)
+            try await Task.sleep(seconds: Constants.answerPollInterval)
         }
     }
 
@@ -96,7 +96,7 @@ extension GeneralPluginHost {
         guard let resolving, resolving.id == id, resolving.url == entry else { return (.notFound, "no resolve is waiting for \(entry)") }
         var art: URL?
         if let raw = command["art"] {
-            guard let text = raw as? String, let url = URL(string: text), MacAmpNetwork.isWeb(url), url.host?.isEmpty == false else {
+            guard let text = raw as? String, let url = URL(text: text), MacAmpNetwork.isWeb(url), url.host?.isEmpty == false else {
                 return (.invalid, "art must be an http(s) URL")
             }
             art = url
@@ -104,7 +104,7 @@ extension GeneralPluginHost {
         switch (command["stream"], command["error"]) {
         case (let raw as String, nil):
             // Only the web: a plug-in's answer never opens a file on this Mac
-            guard let stream = URL(string: raw), MacAmpNetwork.isWeb(stream), stream.host?.isEmpty == false else {
+            guard let stream = URL(text: raw), MacAmpNetwork.isWeb(stream), stream.host?.isEmpty == false else {
                 return (.invalid, "stream must be an http(s) URL")
             }
             resolving.answer = .success(stream)
@@ -193,7 +193,7 @@ extension GeneralPluginHost {
             if !text.isEmpty { metadata.location = String(text.prefix(Constants.pathLimit)) }
         }
         if let raw = command["art"] {
-            guard let text = raw as? String, let url = URL(string: text), MacAmpNetwork.isWeb(url), url.host?.isEmpty == false else {
+            guard let text = raw as? String, let url = URL(text: text), MacAmpNetwork.isWeb(url), url.host?.isEmpty == false else {
                 return (.invalid, "art must be an http(s) URL")
             }
             request.art = url

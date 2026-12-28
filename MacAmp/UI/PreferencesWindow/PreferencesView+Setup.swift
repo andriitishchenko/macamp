@@ -150,6 +150,7 @@ struct AgentSection: View {
                         loginStatus = LoginItem.statusText
                     }
                 ))
+                .disabled(!LoginItem.isSupported)
                 if let loginStatus {
                     Text(loginStatus).font(.system(size: 10)).foregroundColor(Win32Colors.secondaryText).padding(.leading, 19)
                 }
@@ -272,11 +273,17 @@ struct SetupSection: View {
     }
 }
 
-/// "Open at login" through ServiceManagement (macOS 13+).
+/// "Open at login" through ServiceManagement (macOS 13+); on macOS 12 the user adds MacAmp in System Preferences.
 enum LoginItem {
-    static var isEnabled: Bool { SMAppService.mainApp.status == .enabled }
+    static var isSupported: Bool { if #available(macOS 13, *) { return true }; return false }
+
+    static var isEnabled: Bool {
+        guard #available(macOS 13, *) else { return false }
+        return SMAppService.mainApp.status == .enabled
+    }
 
     static var statusText: String? {
+        guard #available(macOS 13, *) else { return "Add MacAmp in System Preferences ▸ Users & Groups ▸ Login Items" }
         switch SMAppService.mainApp.status {
         case .requiresApproval: return "Allow MacAmp in System Settings ▸ General ▸ Login Items"
         default: return nil
@@ -284,6 +291,7 @@ enum LoginItem {
     }
 
     static func setEnabled(_ enabled: Bool) {
+        guard #available(macOS 13, *) else { return }
         do {
             if enabled {
                 try SMAppService.mainApp.register()

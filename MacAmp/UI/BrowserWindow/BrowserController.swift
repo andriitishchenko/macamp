@@ -100,8 +100,8 @@ final class BrowserController: NSObject, WKNavigationDelegate, WKScriptMessageHa
     static func address(from text: String) -> URL? {
         let t = text.trimmingCharacters(in: .whitespaces)
         guard !t.isEmpty else { return nil }
-        if let url = URL(string: t), let scheme = url.scheme, ["http", "https", "file"].contains(scheme.lowercased()) { return url }
-        return URL(string: "https://" + t)
+        if let url = URL(text: t), let scheme = url.scheme, ["http", "https", "file"].contains(scheme.lowercased()) { return url }
+        return URL(text: "https://" + t)
     }
 
     /// Minibrowser keys (2.95): ⌥← Back, ⌥→ Forward, ⌃R Reload, ⌃⌥R Update Links, ⌃O Open Internet Location
@@ -148,7 +148,7 @@ final class BrowserController: NSObject, WKNavigationDelegate, WKScriptMessageHa
     """
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard let body = message.body as? [String: Any], let src = body["src"] as? String, let url = URL(string: src),
+        guard let body = message.body as? [String: Any], let src = body["src"] as? String, let url = URL(text: src),
               MacAmpNetwork.isWeb(url) else { return }
         handOver(url)
     }
